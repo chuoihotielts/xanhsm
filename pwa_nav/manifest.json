@@ -1,0 +1,17 @@
+{
+  "id": "exact-xanhsm-nav",
+  "name": "EXACT - Dẫn Đường Xanh SM",
+  "short_name": "EXACT Nav",
+  "description": "Dẫn đường xe máy chuẩn tài xế TP.HCM: giọng đọc nữ tiếng Việt, GPS thật, cảnh báo phạt nguội & đường 1 chiều.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1220",
+  "theme_color": "#0F766E",
+  "icons": [
+    { "src": "./icons/exact-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/exact-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

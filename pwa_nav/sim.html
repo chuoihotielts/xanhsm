@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXACT — Giả lập Phần cứng Đa Mục tiêu (ES3C28P / ESP32-C3 / Round)</title>
+  <style>
+    :root {
+      --bg: #070C16;
+      --card: #0F172A;
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --cyan: #00C2A8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    header {
+      width: min(96vw, 720px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.06rem;
+    }
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .mode-bar {
+      width: min(96vw, 720px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mode-pill {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-pill.is-active {
+      border-color: var(--cyan);
+      background: rgba(0, 194, 168, 0.16);
+      color: var(--text);
+    }
+    .bezel {
+      padding: 14px;
+      border-radius: 18px;
+      background: #141E33;
+      border: 2px solid #2A3958;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transition: border-radius 0.2s ease, transform 0.2s ease;
+    }
+    .bezel.is-round {
+      border-radius: 50%;
+      padding: 18px;
+    }
+    .bezel.is-rot180 {
+      transform: rotate(180deg);
+    }
+    .bezel.is-mirror {
+      transform: scaleX(-1);
+    }
+    .bezel.is-rot180.is-mirror {
+      transform: rotate(180deg) scaleX(-1);
+    }
+    canvas {
+      display: block;
+      width: min(90vw, 640px);
+      height: auto;
+      image-rendering: pixelated;
+      border-radius: 8px;
+      background: #0B1220;
+      border: 1px solid #1E293B;
+    }
+    canvas.is-round {
+      width: min(86vw, 480px);
+      border-radius: 50%;
+    }
+    .controls {
+      width: min(96vw, 720px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, a.btn {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.primary {
+      background: #0F9D58;
+      border-color: transparent;
+    }
+    button.active {
+      background: #DC2626;
+      border-color: #FCA5A5;
+    }
+    .inspector {
+      width: min(96vw, 720px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .inspector h2 {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--cyan);
+    }
+    .rte1-pill {
+      font-size: 0.74rem;
+      color: #CBD5E1;
+      background: #1A2742;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    pre {
+      margin: 0;
+      font-size: 0.76rem;
+      color: #CBD5E1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>EXACT — Giả lập Phần cứng Đa Mục tiêu (HAL `board_config.h`)</h1>
+      <div class="sub">Hỗ trợ telemetry 10 Hz, đẩy tuyến nhị phân `RTE1`, Web Configurator từ xa, Watchdog 3s • Phím [M] đổi màn, [C] test camera</div>
+    </div>
+    <a href="./index.html" class="btn">← Quay lại PWA EXACT</a>
+  </header>
+
+  <div class="mode-bar" role="tablist" aria-label="Chọn cấu hình phần cứng hiển thị">
+    <button type="button" class="mode-pill is-active" data-mode="es3c28p_map">1. ES3C28P 2.8" (320×240 Map)</button>
+    <button type="button" class="mode-pill" data-mode="es3c28p_waze">2. ES3C28P 2.8" (Waze Mod HUD)</button>
+    <button type="button" class="mode-pill" data-mode="esp32c3_147">3. ESP32-C3 1.47" (320×172 Mini)</button>
+    <button type="button" class="mode-pill" data-mode="waveshare_round">4. Waveshare Round (240×240)</button>
+    <button type="button" class="mode-pill" data-mode="lily_hud_hlp1">5. Lily HUD / HLP/1 (CYD 2.8")</button>
+  </div>
+
+  <div id="bezel" class="bezel">
+    <canvas id="espScreen" width="320" height="240" aria-label="Màn hình giả lập ESP32"></canvas>
+  </div>
+
+  <div class="controls">
+    <button id="btnTestC" type="button" class="primary">Test Cảnh báo [C]: TẮT</button>
+    <button id="btnSwitchMode" type="button">Đổi giao diện [M]</button>
+    <button id="btnToggleDayNight" type="button">Chế độ: Đêm</button>
+    <button id="btnToggleMirror" type="button">Lật gương: TẮT</button>
+    <button id="btnBeepEnable" type="button">Loa Beep: BẬT</button>
+    <button id="btnReconnect" type="button">Kết nối lại WS</button>
+  </div>
+
+  <section class="inspector">
+    <div class="inspector-head">
+      <h2>Gói JSON ws_nav_packet_t &amp; RTE1 gần nhất</h2>
+      <span id="rte1Badge" class="rte1-pill">RTE1: Chưa nhận tuyến</span>
+    </div>
+    <pre id="jsonDump">Đang chờ gói dữ liệu từ PWA EXACT (hoặc bật Chạy thử Sim bên PWA)...</pre>
+  </section>
+
+  <script type="module">
+    import { AlertsEngine } from "./js/alerts_engine.js";
+    import { AudioFeedback } from "./js/audio.js";
+    import { base64ToUint8, decodeRte1 } from "./js/rte1_encoder.js";
+
+    const WATCHDOG_MS = 3000;
+    const MODES = ["es3c28p_map", "es3c28p_waze", "esp32c3_147", "waveshare_round", "lily_hud_hlp1"];
+
+    const canvas = document.getElementById("espScreen");
+    const ctx = canvas.getContext("2d");
+    const bezel = document.getElementById("bezel");
+    const jsonDump = document.getElementById("jsonDump");
+    const rte1Badge = document.getElementById("rte1Badge");
+    const btnTestC = document.getElementById("btnTestC");
+    const btnSwitchMode = document.getElementById("btnSwitchMode");
+    const btnToggleDayNight = document.getElementById("btnToggleDayNight");
+    const btnToggleMirror = document.getElementById("btnToggleMirror");
+    const btnBeepEnable = document.getElementById("btnBeepEnable");
+    const btnReconnect = document.getElementById("btnReconnect");
+    const modePills = document.querySelectorAll(".mode-pill");
+
+    const alerts = new AlertsEngine();
+    const audio = new AudioFeedback();
+
+    let activeMode = "es3c28p_map";
+    let nightTheme = true;
+    let mirrorFlip = false;
+    let rotation = 0;
+    let ws = null;
+    let wsConnected = false;
+    let lastRxMs = 0;
+    let rte1Route = null; // { pts, steps, crcHex, destName }
+    let lastPkt = {
+      lat: 10.7721,
+      lon: 106.6983,
+      speed_kmh: 0,
+      heading: 45,
+      turn_type: 0,
+      rte1_kind: 0,
+      turn_dist_m: 0,
+      turn_street: "SAN SANG",
+      current_street: "TP.HCM OFFLINE",
+      remain_m: 0,
+      eta_min: 0,
+      speed_limit_kmh: 50,
+      next_speed_limit_kmh: 0,
+      next_speed_limit_dist_m: 0,
+      alert_type: "none",
+      alert_dist_m: 0,
+      off_route: false,
+      off_route_dist_m: 0,
+    };
+
+    try {
+      const resp = await fetch("./data/hcmc_alerts.json");
+      if (resp.ok) alerts.setBasePoints(await resp.json());
+    } catch {
+      // Fallback
+    }
+
+    function applyMode(mode) {
+      if (!MODES.includes(mode)) return;
+      activeMode = mode;
+      for (const pill of modePills) {
+        pill.classList.toggle("is-active", pill.getAttribute("data-mode") === mode);
+      }
+
+      bezel.classList.toggle("is-round", mode === "waveshare_round");
+      canvas.classList.toggle("is-round", mode === "waveshare_round");
+
+      if (mode === "esp32c3_147") {
+        canvas.width = 320;
+        canvas.height = 172;
+      } else if (mode === "waveshare_round") {
+        canvas.width = 240;
+        canvas.height = 240;
+      } else {
+        canvas.width = 320;
+        canvas.height = 240;
+      }
+    }
+
+    function applyRotation(deg) {
+      rotation = deg === 180 ? 180 : 0;
+      bezel.classList.toggle("is-rot180", rotation === 180);
+    }
+
+    function connectWs() {
+      if (ws) {
+        try { ws.close(); } catch {}
+      }
+      const host = location.hostname || "localhost";
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const url = localStorage.getItem("exact_ws_url") || `${proto}://${host}:8765`;
+      ws = new WebSocket(url);
+      ws.onopen = () => {
+        wsConnected = true;
+      };
+      ws.onmessage = (evt) => {
+        try {
+          const parsed = JSON.parse(evt.data);
+          if (parsed.type === "rte1_upload" && parsed.base64) {
+            const bytes = base64ToUint8(parsed.base64);
+            const dec = decodeRte1(bytes);
+            if (dec.valid) {
+              rte1Route = {
+                pts: dec.pts,
+                steps: dec.steps,
+                crcHex: parsed.crc_hex || `0x${dec.crc32.toString(16).toUpperCase()}`,
+                destName: parsed.dest_name || "Tuyen RTE1",
+              };
+              rte1Badge.textContent = `RTE1: ${dec.pts.length} điểm • ${bytes.length}B • ${rte1Route.crcHex}`;
+            }
+            return;
+          }
+          if (parsed.type === "config_cmd") {
+            if (parsed.board_target) applyMode(parsed.board_target);
+            if (typeof parsed.night === "boolean") {
+              nightTheme = parsed.night;
+              btnToggleDayNight.textContent = `Chế độ: ${nightTheme ? "Đêm" : "Ngày"}`;
+            }
+            if (typeof parsed.rotation === "number") applyRotation(parsed.rotation);
+            return;
+          }
+          lastPkt = { ...lastPkt, ...parsed };
+          lastRxMs = Date.now();
+          jsonDump.textContent = JSON.stringify(lastPkt, null, 2);
+        } catch {
+          // Ignore malformed JSON
+        }
+      };
+      ws.onclose = () => {
+        wsConnected = false;
+        setTimeout(connectWs, 1200);
+      };
+      ws.onerror = () => {
+        try { ws.close(); } catch {}
+      };
+    }
+
+    function toggleForceTest() {
+      audio.unlock();
+      const next = !alerts.forceTest;
+      alerts.setForceTest(next);
+      btnTestC.textContent = `Test Cảnh báo [C]: ${next ? "BẬT" : "TẮT"}`;
+      btnTestC.classList.toggle("active", next);
+    }
+
+    for (const pill of modePills) {
+      pill.addEventListener("click", () => applyMode(pill.getAttribute("data-mode")));
+    }
+
+    btnTestC.addEventListener("click", toggleForceTest);
+    btnSwitchMode.addEventListener("click", () => {
+      const nextIdx = (MODES.indexOf(activeMode) + 1) % MODES.length;
+      applyMode(MODES[nextIdx]);
+    });
+    btnToggleDayNight.addEventListener("click", () => {
+      nightTheme = !nightTheme;
+      btnToggleDayNight.textContent = `Chế độ: ${nightTheme ? "Đêm" : "Ngày"}`;
+    });
+    btnToggleMirror.addEventListener("click", () => {
+      mirrorFlip = !mirrorFlip;
+      bezel.classList.toggle("is-mirror", mirrorFlip);
+      btnToggleMirror.textContent = `Lật gương: ${mirrorFlip ? "BẬT" : "TẮT"}`;
+    });
+    btnBeepEnable.addEventListener("click", () => {
+      audio.unlock();
+      const next = !audio.beepEnabled;
+      audio.setBeepEnabled(next);
+      btnBeepEnable.textContent = `Loa Beep: ${next ? "BẬT" : "TẮT"}`;
+    });
+    btnReconnect.addEventListener("click", () => {
+      audio.unlock();
+      connectWs();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "c" || e.key === "C") toggleForceTest();
+      else if (e.key === "m" || e.key === "M") {
+        const nextIdx = (MODES.indexOf(activeMode) + 1) % MODES.length;
+        applyMode(MODES[nextIdx]);
+      }
+    });
+
+    function drawArrow(turnType, x, y, color = "#00E0B0", scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.beginPath();
+      if (turnType === 1) {
+        ctx.moveTo(14, 18);
+        ctx.lineTo(14, 0);
+        ctx.quadraticCurveTo(14, -10, 4, -10);
+        ctx.lineTo(-14, -10);
+        ctx.moveTo(-6, -18);
+        ctx.lineTo(-16, -10);
+        ctx.lineTo(-6, -2);
+      } else if (turnType === 2) {
+        ctx.moveTo(-14, 18);
+        ctx.lineTo(-14, 0);
+        ctx.quadraticCurveTo(-14, -10, -4, -10);
+        ctx.lineTo(14, -10);
+        ctx.moveTo(6, -18);
+        ctx.lineTo(16, -10);
+        ctx.lineTo(6, -2);
+      } else if (turnType === 3) {
+        ctx.moveTo(12, 18);
+        ctx.lineTo(12, -5);
+        ctx.arc(0, -5, 12, 0, Math.PI, true);
+        ctx.lineTo(-12, 14);
+        ctx.moveTo(-18, 6);
+        ctx.lineTo(-12, 16);
+        ctx.lineTo(-6, 6);
+      } else if (turnType === 4) {
+        ctx.arc(0, -2, 10, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(0, 20);
+        ctx.lineTo(0, -18);
+        ctx.moveTo(-10, -7);
+        ctx.lineTo(0, -19);
+        ctx.lineTo(10, -7);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSpeedSign(cx, cy, r, val, blinkRed = false) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = blinkRed ? "#DC2626" : "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = Math.max(3, r * 0.22);
+      ctx.strokeStyle = blinkRed ? "#FECACA" : "#DC2626";
+      ctx.stroke();
+
+      ctx.fillStyle = blinkRed ? "#FFFFFF" : "#0F172A";
+      ctx.font = `bold ${Math.round(r * 0.72)}px monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(val), cx, cy + 1);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    function drawHeadingUpVectorRoute(centerX, centerY, w, h) {
+      // Lưới đường tối giản xoay theo heading (mô phỏng tile 16 màu ngày/đêm của Duy Quang)
+      const lat0 = lastPkt.lat || 10.7721;
+      const lon0 = lastPkt.lon || 106.6983;
+      const headRad = ((lastPkt.heading || 0) * Math.PI) / 180;
+      const mLat = 111320;
+      const mLon = 111320 * Math.cos((lat0 * Math.PI) / 180);
+      const pxPerM = 0.22; // Tương đương zoom ~16 trên màn 320x240
+
+      const project = (la, lo) => {
+        const dx = (lo - lon0) * mLon;
+        const dy = (la - lat0) * mLat;
+        const rx = dx * Math.cos(-headRad) - dy * Math.sin(-headRad);
+        const ry = dx * Math.sin(-headRad) + dy * Math.cos(-headRad);
+        return [centerX + rx * pxPerM, centerY - ry * pxPerM];
+      };
+
+      // Đường lưới bối cảnh nhẹ
+      ctx.strokeStyle = nightTheme ? "#1E293B" : "#CBD5E1";
+      ctx.lineWidth = 1;
+      for (let gx = -240; gx <= 240; gx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(centerX + gx, 0);
+        ctx.lineTo(centerX + gx, h);
+        ctx.stroke();
+      }
+      for (let gy = -240; gy <= 240; gy += 48) {
+        ctx.beginPath();
+        ctx.moveTo(0, centerY + gy);
+        ctx.lineTo(w, centerY + gy);
+        ctx.stroke();
+      }
+
+      if (rte1Route?.pts?.length >= 2) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = nightTheme ? "#0F4C81" : "#1D4ED8";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        rte1Route.pts.forEach(([la, lo], i) => {
+          const [px, py] = project(la, lo);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = "#38BDF8";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Con trỏ xe (MARK_Y = 65%)
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.fillStyle = "#00E0B0";
+      ctx.strokeStyle = "#0B1220";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(8, 8);
+      ctx.lineTo(0, 4);
+      ctx.lineTo(-8, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderEs3c28pMap(now, isLive, evalAlert) {
+      const bgColor = nightTheme ? "#14161C" : "#ECE9E2"; // GREY_NIGHT_565 vs GREY_565 từ config.h
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 320, 240);
+
+      drawHeadingUpVectorRoute(160, 156, 320, 240);
+
+      // Thanh trạng thái bên trái (giống lbl_status)
+      ctx.fillStyle = isLive ? "#0F9D58" : "#B45309";
+      ctx.fillRect(4, 54, 108, 16);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText(isLive ? "LIVE PWA 10Hz" : "OFFLINE SD/ALR1", 8, 65);
+
+      // Bảng hướng rẽ trên cùng (turn_panel của Duy Quang: xanh dương hoặc đỏ khi Lệch tuyến)
+      const isOff = Boolean(lastPkt.off_route);
+      ctx.fillStyle = isOff
+        ? nightTheme ? "#7A1A1A" : "#C62828"
+        : nightTheme ? "#12284F" : "#1E4FB0";
+      ctx.fillRect(4, 4, 312, 46);
+
+      drawArrow(isOff ? 3 : Number(lastPkt.turn_type || 0), 26, 27, "#FFFFFF", 0.72);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 16px monospace";
+      const dTxt = isOff ? "Lech tuyen" : lastPkt.turn_type === 4 ? "Toi noi" : `${lastPkt.turn_dist_m || 0} m`;
+      ctx.fillText(dTxt, 52, 23);
+
+      const remainKm = (Number(lastPkt.remain_m || 0) / 1000).toFixed(1);
+      ctx.fillStyle = "#DBEAFE";
+      ctx.font = "11px monospace";
+      if (!isOff) {
+        ctx.fillText(`${remainKm} km - ${lastPkt.eta_min || 0} ph`, 200, 22);
+      }
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 12px sans-serif";
+      const stTxt = isOff
+        ? `cach tuyen ${lastPkt.off_route_dist_m || 0} m`
+        : String(lastPkt.turn_street || "--").slice(0, 28);
+      ctx.fillText(stTxt, 52, 42);
+
+      // Nút cảm ứng bên phải (+ / - / H giống ES3C28P)
+      for (const [idx, lbl] of ["+", "-", "H"].entries()) {
+        const bx = 286;
+        const by = 64 + idx * 34;
+        ctx.fillStyle = nightTheme ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.9)";
+        ctx.fillRect(bx, by, 28, 28);
+        ctx.strokeStyle = "#475569";
+        ctx.strokeRect(bx, by, 28, 28);
+        ctx.fillStyle = nightTheme ? "#F8FAFC" : "#0F172A";
+        ctx.font = "bold 14px monospace";
+        ctx.fillText(lbl, bx + 9, by + 19);
+      }
+
+      // Ô tốc độ góc dưới trái + biển giới hạn
+      ctx.fillStyle = "rgba(15,23,42,0.88)";
+      ctx.fillRect(6, 174, 72, 34);
+      ctx.fillStyle = evalAlert.overspeed ? "#FCA5A5" : "#FFFFFF";
+      ctx.font = "bold 20px monospace";
+      ctx.fillText(String(Math.round(lastPkt.speed_kmh || 0)).padStart(2, " "), 12, 198);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "9px monospace";
+      ctx.fillText("km/h", 44, 198);
+
+      const blink = evalAlert.overspeed && Math.floor(now / 350) % 2 === 0;
+      drawSpeedSign(98, 191, 16, evalAlert.speedLimitKmh, blink);
+
+      // Thanh cảnh báo đáy / tên đường đang đi
+      if (evalAlert.hasAlert || evalAlert.overspeed) {
+        ctx.fillStyle = evalAlert.overspeed || evalAlert.kind === 1 ? "#B91C1C" : "#B45309";
+        ctx.fillRect(4, 212, 312, 24);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 12px monospace";
+        const msg = evalAlert.hasAlert
+          ? `${evalAlert.label}  ${evalAlert.distM}m`
+          : `QUA TOC DO! <= ${evalAlert.speedLimitKmh}`;
+        ctx.fillText(msg, 12, 228);
+      } else {
+        ctx.fillStyle = "rgba(15,23,42,0.86)";
+        ctx.fillRect(4, 212, 312, 24);
+        ctx.fillStyle = "#CBD5E1";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(String(lastPkt.current_street || "TP.HCM").slice(0, 34), 12, 228);
+      }
+    }
+
+    function renderWazeHud(w, h, now, isLive, evalAlert) {
+      const compact = h < 200; // ESP32-C3 1.47" 320x172
+      ctx.fillStyle = "#080D17";
+      ctx.fillRect(0, 0, w, h);
+
+      // Header: Đồng hồ + Trạng thái + Biển tốc độ kép
+      ctx.fillStyle = "#111A2E";
+      ctx.fillRect(0, 0, w, compact ? 24 : 28);
+      const d = new Date(now);
+      const clockStr = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "bold 11px monospace";
+      ctx.fillText(clockStr, 8, compact ? 16 : 18);
+
+      ctx.fillStyle = isLive ? "#0F9D58" : "#B45309";
+      ctx.fillRect(72, 4, 72, compact ? 16 : 19);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText(isLive ? "LIVE 10Hz" : "SD/ALR1", 80, compact ? 15 : 17);
+
+      const blink = evalAlert.overspeed && Math.floor(now / 350) % 2 === 0;
+      const signR = compact ? 11 : 13;
+      drawSpeedSign(224, compact ? 12 : 14, signR, evalAlert.speedLimitKmh, blink);
+
+      const nextLim = Number(lastPkt.next_speed_limit_kmh || evalAlert.nextSpeedLimitKmh || 0);
+      const nextDist = Number(lastPkt.next_speed_limit_dist_m || evalAlert.nextSpeedLimitDistM || 0);
+      if (nextLim > 0) {
+        drawSpeedSign(260, compact ? 12 : 14, signR - 2, nextLim, false);
+        ctx.fillStyle = "#E2E8F0";
+        ctx.font = "bold 10px monospace";
+        ctx.fillText(`${nextDist}m`, 278, compact ? 16 : 18);
+      }
+
+      // Khối giữa: Mũi tên vàng + khoảng cách rẽ + tốc độ lớn
+      const midY = compact ? 28 : 34;
+      const isOff = Boolean(lastPkt.off_route);
+      drawArrow(isOff ? 3 : Number(lastPkt.turn_type || 0), 38, midY + (compact ? 26 : 36), isOff ? "#EF4444" : "#FACC15", compact ? 0.95 : 1.15);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `bold ${compact ? 18 : 22}px monospace`;
+      const dTxt = isOff ? "LECH" : lastPkt.turn_type === 4 ? "TOI NOI" : `${lastPkt.turn_dist_m || 0}m`;
+      ctx.fillText(dTxt, 74, midY + (compact ? 26 : 34));
+
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = `bold ${compact ? 12 : 14}px sans-serif`;
+      ctx.fillText(String(lastPkt.turn_street || "TP.HCM").slice(0, 18), 74, midY + (compact ? 48 : 62));
+
+      // Tốc độ lớn góc phải
+      ctx.fillStyle = evalAlert.overspeed ? "#FCA5A5" : "#00E0B0";
+      ctx.font = `bold ${compact ? 32 : 42}px monospace`;
+      ctx.fillText(String(Math.round(lastPkt.speed_kmh || 0)).padStart(2, " "), 236, midY + (compact ? 34 : 46));
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "10px monospace";
+      ctx.fillText("km/h", 252, midY + (compact ? 48 : 64));
+
+      // Thanh cảnh báo đỏ rực toàn chiều ngang kiểu Waze Mod
+      const alertY = compact ? 92 : 146;
+      const alertH = compact ? 44 : 54;
+      if (evalAlert.hasAlert || evalAlert.overspeed || isOff) {
+        ctx.fillStyle = "#DC2626";
+        ctx.fillRect(6, alertY, w - 12, alertH);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `bold ${compact ? 15 : 18}px monospace`;
+        const msg = isOff
+          ? `LECH TUYEN ${lastPkt.off_route_dist_m || 0}m`
+          : evalAlert.hasAlert
+            ? `${evalAlert.distM}m  ${evalAlert.label}`
+            : `QUA TOC DO <= ${evalAlert.speedLimitKmh}`;
+        ctx.fillText(msg.slice(0, 26), 14, alertY + (compact ? 27 : 33));
+      } else {
+        ctx.fillStyle = "#111A2E";
+        ctx.fillRect(6, alertY, w - 12, alertH);
+        ctx.fillStyle = "#CBD5E1";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(`Duong: ${String(lastPkt.current_street || "TP.HCM").slice(0, 28)}`, 14, alertY + (compact ? 26 : 31));
+      }
+
+      // Thanh ETA đáy
+      const footY = h - (compact ? 24 : 28);
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(0, footY, w, compact ? 24 : 28);
+      const remainKm = (Number(lastPkt.remain_m || 0) / 1000).toFixed(1);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "bold 11px monospace";
+      ctx.fillText(`${lastPkt.eta_min || 0} ph  |  ${remainKm} km  |  ${rte1Route ? "RTE1 OK" : "NO RTE"}`, 10, footY + 17);
+    }
+
+    function renderRoundHud(now, isLive, evalAlert) {
+      const size = 240;
+      const cx = 120;
+      const cy = 120;
+      ctx.clearRect(0, 0, size, size);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = "#080D17";
+      ctx.fillRect(0, 0, size, size);
+
+      // Cung tốc độ ngoài rìa (lấy cảm hứng từ oneline_probe/round_ui.cpp)
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "#1E293B";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 108, Math.PI * 0.75, Math.PI * 2.25);
+      ctx.stroke();
+
+      const spdRatio = Math.min(1, Math.max(0, (lastPkt.speed_kmh || 0) / 80));
+      ctx.strokeStyle = evalAlert.overspeed ? "#EF4444" : "#00E0B0";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 108, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * spdRatio));
+      ctx.stroke();
+
+      // Vòng trạng thái kết nối
+      ctx.fillStyle = isLive ? "#0F9D58" : "#B45309";
+      ctx.font = "bold 10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(isLive ? "LIVE PWA" : "OFFLINE SD", cx, 36);
+
+      drawArrow(Number(lastPkt.turn_type || 0), cx, 78, "#00E0B0", 0.95);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText(`${lastPkt.turn_dist_m || 0}m`, cx, 118);
+
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(String(lastPkt.turn_street || "TP.HCM").slice(0, 20), cx, 136);
+
+      ctx.fillStyle = evalAlert.overspeed ? "#FCA5A5" : "#FFFFFF";
+      ctx.font = "bold 30px monospace";
+      ctx.fillText(`${Math.round(lastPkt.speed_kmh || 0)}`, cx - 18, 178);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "10px monospace";
+      ctx.fillText("km/h", cx + 16, 178);
+
+      if (evalAlert.hasAlert || evalAlert.overspeed) {
+        ctx.fillStyle = "#DC2626";
+        ctx.fillRect(24, 190, 192, 26);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText(`${evalAlert.label || "QUA TOC"} ${evalAlert.distM || ""}m`, cx, 207);
+      }
+
+      ctx.textAlign = "left";
+      ctx.restore();
+    }
+
+    function renderLilyHud(now, isLive, evalAlert) {
+      const w = 320, h = 240;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, h);
+
+      // Header mảnh trạng thái HLP/1
+      ctx.fillStyle = isLive ? "#0F9D58" : "#334155";
+      ctx.fillRect(8, 6, 86, 16);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText(isLive ? "HLP/1 LIVE" : "LILY STANDBY", 13, 17);
+
+      const d = new Date(now);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "bold 10px monospace";
+      ctx.fillText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, 276, 17);
+
+      // Top-left: mũi tên rẽ lớn + khoảng cách + thanh đếm ngược cam kiểu Lily HUD (10:38)
+      const isOff = Boolean(lastPkt.off_route);
+      drawArrow(isOff ? 3 : Number(lastPkt.turn_type || 0), 42, 64, isOff ? "#EF4444" : "#38BDF8", 1.35);
+
+      const distM = Number(lastPkt.turn_dist_m || 0);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 30px monospace";
+      ctx.fillText(isOff ? "LECH" : lastPkt.turn_type === 4 ? "DEN" : `${distM} m`, 84, 62);
+
+      // Thanh tiến trình màu cam (0% ở 300m -> 100% ở 0m)
+      const barX = 84, barY = 72, barW = 128, barH = 7;
+      ctx.fillStyle = "#1E293B";
+      ctx.fillRect(barX, barY, barW, barH);
+      const pct = lastPkt.turn_type === 4 ? 1 : distM > 300 ? 0 : Math.max(0, Math.min(1, (300 - distM) / 300));
+      ctx.fillStyle = "#F97316";
+      ctx.fillRect(barX, barY, Math.round(barW * pct), barH);
+
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(String(lastPkt.turn_street || "TP.HCM").slice(0, 22), 14, 108);
+
+      // Cột phải: Cảnh báo / Biển sắp tới (kiểu 1/2 của Lily HUD)
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(222, 28, 90, 178);
+      ctx.strokeStyle = "#334155";
+      ctx.strokeRect(222, 28, 90, 178);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText("SAP TOI 1/2", 232, 43);
+
+      const nextLim = Number(lastPkt.next_speed_limit_kmh || evalAlert.nextSpeedLimitKmh || 0);
+      const nextDist = Number(lastPkt.next_speed_limit_dist_m || evalAlert.nextSpeedLimitDistM || 0);
+      if (evalAlert.hasAlert) {
+        ctx.fillStyle = "#DC2626";
+        ctx.fillRect(230, 54, 74, 54);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 10px monospace";
+        ctx.fillText("CAMERA", 248, 72);
+        ctx.font = "bold 15px monospace";
+        ctx.fillText(`${evalAlert.distM}m`, 246, 95);
+      } else if (nextLim > 0) {
+        drawSpeedSign(267, 82, 20, nextLim, false);
+        ctx.fillStyle = "#E2E8F0";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText(`${nextDist}m`, 250, 118);
+      } else {
+        ctx.fillStyle = "#475569";
+        ctx.font = "10px monospace";
+        ctx.fillText("AN TOAN", 246, 86);
+      }
+
+      if (evalAlert.overspeed) {
+        ctx.fillStyle = "#DC2626";
+        ctx.fillRect(230, 134, 74, 34);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 10px monospace";
+        ctx.fillText("QUA TOC!", 242, 155);
+      } else {
+        ctx.fillStyle = "#38BDF8";
+        ctx.font = "bold 10px monospace";
+        ctx.fillText("ETA", 256, 152);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 15px monospace";
+        ctx.fillText(`${lastPkt.eta_min || 0} ph`, 244, 172);
+      }
+
+      // Bottom-left: Tốc độ lớn + biển tròn giới hạn
+      const blink = evalAlert.overspeed && Math.floor(now / 350) % 2 === 0;
+      ctx.fillStyle = evalAlert.overspeed ? "#FCA5A5" : "#22C55E";
+      ctx.font = "bold 54px monospace";
+      ctx.fillText(String(Math.round(lastPkt.speed_kmh || 0)).padStart(2, " "), 12, 194);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "11px monospace";
+      ctx.fillText("km/h", 86, 192);
+
+      drawSpeedSign(168, 172, 28, evalAlert.speedLimitKmh, blink);
+
+      // Thanh đáy: tên đường hiện tại + quãng đường còn lại
+      const remainKm = (Number(lastPkt.remain_m || 0) / 1000).toFixed(1);
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(0, 214, w, 26);
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`${String(lastPkt.current_street || "TP.HCM").slice(0, 22)}  •  ${remainKm} km`, 10, 231);
+    }
+
+    function renderFrame() {
+      const now = Date.now();
+      const isLive = wsConnected && now - lastRxMs <= WATCHDOG_MS;
+
+      const evalAlert = alerts.evaluate(
+        lastPkt.lat,
+        lastPkt.lon,
+        lastPkt.heading,
+        lastPkt.speed_kmh,
+        lastPkt.speed_limit_kmh,
+        now
+      );
+
+      if (evalAlert.beepTrigger) {
+        audio.playBeep(evalAlert.overspeed);
+      }
+
+      if (activeMode === "es3c28p_map") {
+        renderEs3c28pMap(now, isLive, evalAlert);
+      } else if (activeMode === "es3c28p_waze") {
+        renderWazeHud(320, 240, now, isLive, evalAlert);
+      } else if (activeMode === "esp32c3_147") {
+        renderWazeHud(320, 172, now, isLive, evalAlert);
+      } else if (activeMode === "lily_hud_hlp1") {
+        renderLilyHud(now, isLive, evalAlert);
+      } else {
+        renderRoundHud(now, isLive, evalAlert);
+      }
+    }
+
+    connectWs();
+    setInterval(renderFrame, 100);
+  </script>
+</body>
+</html>

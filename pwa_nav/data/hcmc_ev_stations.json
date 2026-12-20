@@ -1,0 +1,192 @@
+[
+  {
+    "id": "vf-osm-nguyentrai",
+    "type": "charge",
+    "name": "Trạm sạc VinFast Nguyễn Trãi",
+    "address": "Nguyễn Trãi, Chợ Lớn, TP.HCM",
+    "lat": 10.75314,
+    "lon": 106.66130,
+    "brand": "VinFast",
+    "source": "OSM"
+  },
+  {
+    "id": "evone-osm-nvl",
+    "type": "charge",
+    "name": "Trạm sạc EV ONE Nguyễn Văn Linh",
+    "address": "Nguyễn Văn Linh, Tân Hưng, Q.7",
+    "lat": 10.72740,
+    "lon": 106.70190,
+    "brand": "EV ONE",
+    "source": "OSM"
+  },
+  {
+    "id": "ev-osm-luybanbich",
+    "type": "charge",
+    "name": "Trạm sạc xe máy điện 120",
+    "address": "Hẻm 120 Lũy Bán Bích, Tân Phú",
+    "lat": 10.76882,
+    "lon": 106.63191,
+    "brand": "EV",
+    "source": "OSM"
+  },
+  {
+    "id": "vf-osm-thanhxuan",
+    "type": "charge",
+    "name": "Trạm sạc VinFast Thạnh Xuân 33",
+    "address": "Thạnh Xuân 33, Q.12, TP.HCM",
+    "lat": 10.88300,
+    "lon": 106.67409,
+    "brand": "VinFast",
+    "source": "OSM"
+  },
+  {
+    "id": "vf-osm-lengung",
+    "type": "charge",
+    "name": "Trạm sạc VinFast Lê Ngung",
+    "address": "Lê Ngung, Tân Tạo, Bình Tân",
+    "lat": 10.74604,
+    "lon": 106.58268,
+    "brand": "VinFast",
+    "source": "OSM"
+  },
+  {
+    "id": "vf-osm-toky",
+    "type": "charge",
+    "name": "Trạm sạc VinFast Tô Ký",
+    "address": "Đường Tô Ký, Bà Điểm, Hóc Môn",
+    "lat": 10.86954,
+    "lon": 106.61573,
+    "brand": "VinFast",
+    "source": "OSM"
+  },
+  {
+    "id": "vf-osm-thanhloc",
+    "type": "charge",
+    "name": "Bãi giữ xe - Trạm sạc VinFast Thạnh Lộc 19",
+    "address": "Thạnh Lộc 19, An Phú Đông, Q.12",
+    "lat": 10.86659,
+    "lon": 106.68068,
+    "brand": "VinFast",
+    "source": "OSM"
+  },
+  {
+    "id": "vf-ref-vincom-dk",
+    "type": "charge",
+    "name": "Trạm sạc VinFast — Vincom Center Đồng Khởi",
+    "address": "Lê Thánh Tôn, Sài Gòn, Q.1",
+    "lat": 10.77816,
+    "lon": 106.70189,
+    "brand": "VinFast",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-ref-landmark81",
+    "type": "charge",
+    "name": "Trạm sạc VinFast — Vincom Landmark 81",
+    "address": "Trần Trọng Kim, Bình Thạnh",
+    "lat": 10.79508,
+    "lon": 106.72191,
+    "brand": "VinFast",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-ref-bxmd-old",
+    "type": "charge",
+    "name": "Trạm sạc VinFast — Bến xe Miền Đông",
+    "address": "292 Đinh Bộ Lĩnh, Bình Thạnh",
+    "lat": 10.81494,
+    "lon": 106.71070,
+    "brand": "VinFast",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-ref-vincom-qt",
+    "type": "charge",
+    "name": "Trạm sạc VinFast — Vincom Plaza Quang Trung",
+    "address": "190 Quang Trung, Gò Vấp",
+    "lat": 10.82954,
+    "lon": 106.67253,
+    "brand": "VinFast",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-ref-crescent",
+    "type": "charge",
+    "name": "Trạm sạc VinFast — Crescent Mall",
+    "address": "Hoàng Văn Thái, Phú Mỹ Hưng, Q.7",
+    "lat": 10.72887,
+    "lon": 106.71974,
+    "brand": "VinFast",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-swap-vincom-dk",
+    "type": "swap",
+    "name": "Điểm đổi pin/sạc xe máy — Vincom Center Đồng Khởi",
+    "address": "Lê Thánh Tôn, Sài Gòn, Q.1",
+    "lat": 10.77816,
+    "lon": 106.70189,
+    "brand": "VinFast / V-Green",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-swap-landmark81",
+    "type": "swap",
+    "name": "Điểm đổi pin/sạc xe máy — Landmark 81",
+    "address": "Trần Trọng Kim, Bình Thạnh",
+    "lat": 10.79508,
+    "lon": 106.72191,
+    "brand": "VinFast / V-Green",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-swap-bxmd",
+    "type": "swap",
+    "name": "Điểm đổi pin/sạc xe máy — Bến xe Miền Đông",
+    "address": "292 Đinh Bộ Lĩnh, Bình Thạnh",
+    "lat": 10.81494,
+    "lon": 106.71070,
+    "brand": "VinFast / V-Green",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-swap-qt",
+    "type": "swap",
+    "name": "Điểm đổi pin/sạc xe máy — Vincom Quang Trung",
+    "address": "190 Quang Trung, Gò Vấp",
+    "lat": 10.82954,
+    "lon": 106.67253,
+    "brand": "VinFast / V-Green",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-swap-aeon-tp",
+    "type": "swap",
+    "name": "Điểm đổi pin/sạc — Aeon Mall Tân Phú Celadon",
+    "address": "Bờ Bao Tân Thắng, Tân Phú",
+    "lat": 10.80141,
+    "lon": 106.61716,
+    "brand": "VinFast / V-Green",
+    "source": "Tham khảo TP.HCM"
+  },
+  {
+    "id": "vf-swap-nguyentrai",
+    "type": "swap",
+    "name": "Điểm sạc/đổi pin — VinFast Nguyễn Trãi",
+    "address": "Nguyễn Trãi, Chợ Lớn, TP.HCM",
+    "lat": 10.75314,
+    "lon": 106.66130,
+    "brand": "VinFast",
+    "source": "OSM"
+  },
+  {
+    "id": "vf-swap-crescent",
+    "type": "swap",
+    "name": "Điểm đổi pin/sạc — Crescent Mall",
+    "address": "Hoàng Văn Thái, Phú Mỹ Hưng, Q.7",
+    "lat": 10.72887,
+    "lon": 106.71974,
+    "brand": "VinFast / V-Green",
+    "source": "Tham khảo TP.HCM"
+  }
+]

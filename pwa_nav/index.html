@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>EXACT — Dẫn Đường Xe Máy TP.HCM</title>
+
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EXACT" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#0F766E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/exact-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <link rel="stylesheet" href="https://unpkg.com/@vietmap/vietmap-gl-js@6.0.1/dist/vietmap-gl.css" crossorigin="" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="appRoot" class="app-shell" data-driving="false">
+    <!-- Bản đồ full màn hình -->
+    <main class="map-stage" aria-label="Bản đồ dẫn đường TP.HCM">
+      <div id="map" class="map-canvas"></div>
+      <div id="mapFallbackBanner" class="map-fallback hidden" role="status"></div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- TRẠNG THÁI 1: IDLE MODE (Gọn gàng, tối giản cho tài xế chọn điểm) -->
+    <!-- ============================================================ -->
+    <header id="idleSearchBar" class="idle-top-bar" aria-label="Tìm kiếm điểm đến">
+      <div class="idle-top-row">
+        <div class="search-wrap">
+          <form id="routeForm" class="search-pill">
+            <label for="destInput" class="sr-only">Tìm địa chỉ TP.HCM hoặc dán link Google Maps</label>
+            <input
+              id="destInput"
+              type="text"
+              class="search-input"
+              placeholder="Địa chỉ hoặc link Maps..."
+              autocomplete="off"
+            />
+            <button id="btnPaste" type="button" class="pill-action" aria-label="Dán link Google Maps hoặc tọa độ">
+              Dán
+            </button>
+            <button id="btnFindRoute" type="submit" class="pill-action pill-action-go" aria-label="Tìm đường">
+              Tìm
+            </button>
+          </form>
+          <ul id="searchSuggestList" class="suggest-list hidden" role="listbox" aria-label="Gợi ý địa chỉ"></ul>
+        </div>
+        <button id="btnOpenSettings" type="button" class="round-fab" aria-label="Mở cài đặt">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 2 pill quét 1 chạm học từ tools.vietmap.vn/live (tự ẩn hoàn toàn khi lái xe) -->
+      <nav id="evPillBar" class="ev-pill-bar" aria-label="Quét nhanh trạm xe điện">
+        <button id="btnEvCharge" type="button" class="ev-pill ev-pill-charge" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Trạm sạc</span>
+        </button>
+        <button id="btnEvSwap" type="button" class="ev-pill ev-pill-swap" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="16" height="10" rx="2" ry="2"/>
+            <line x1="22" y1="11" x2="22" y2="13"/>
+            <polyline points="11 9 8.5 12 11.5 12 9 15"/>
+          </svg>
+          <span>Đổi pin</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Thẻ trượt gọn liệt kê 3-5 trạm sạc / đổi pin gần nhất -->
+    <section id="evResultsSheet" class="ev-results-sheet hidden" aria-label="Danh sách trạm gần nhất">
+      <div class="ev-sheet-head">
+        <div>
+          <strong id="evSheetTitle">Trạm sạc gần nhất</strong>
+          <span id="evSheetMeta" class="ev-sheet-meta">Đang quét...</span>
+        </div>
+        <button id="btnCloseEvSheet" type="button" class="ev-sheet-close" aria-label="Đóng danh sách trạm">✕</button>
+      </div>
+      <ul id="evStationList" class="ev-station-list"></ul>
+    </section>
+
+    <section id="idleBottomCard" class="idle-bottom-card" aria-label="Điểm nhanh và bắt đầu dẫn đường">
+      <div id="hotspotChips" class="chip-strip" role="list" aria-label="Điểm nóng Xanh SM TP.HCM"></div>
+
+      <div id="routeSummaryRow" class="route-preview hidden">
+        <div class="route-preview-copy">
+          <strong id="routeDestName">--</strong>
+          <span id="routeMetrics">-- km • ~-- phút</span>
+        </div>
+        <span id="routeEngineTag" class="engine-tag">OSRM</span>
+      </div>
+
+      <div class="idle-actions">
+        <button id="btnStartGps" type="button" class="cta-btn cta-primary">
+          Bắt đầu dẫn đường
+        </button>
+      </div>
+    </section>
+
+    <!-- Nút về vị trí tôi khi ở Idle Mode -->
+    <button id="btnIdleLocate" type="button" class="idle-locate-fab" aria-label="Định vị vị trí của tôi">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+      </svg>
+    </button>
+
+    <!-- ============================================================ -->
+    <!-- TRẠNG THÁI 2: DRIVING MODE (Tinh hoa Google Maps + VietMap Live + Waze) -->
+    <!-- ============================================================ -->
+
+    <!-- Vùng 1: Top Maneuver Card (Google Maps) -->
+    <header id="drivingTopHud" class="driving-top-hud" aria-label="Chỉ dẫn rẽ hiện tại">
+      <div id="maneuverCard" class="maneuver-card">
+        <div id="turnIconWrap" class="maneuver-arrow" aria-hidden="true"></div>
+        <div class="maneuver-copy">
+          <div id="turnDistText" class="maneuver-dist">150 m</div>
+          <div id="turnStreetText" class="maneuver-street">Đi thẳng</div>
+        </div>
+        <div class="maneuver-progress" aria-hidden="true">
+          <div id="maneuverProgressFill" class="maneuver-progress-fill"></div>
+        </div>
+      </div>
+      <div id="nextTurnPill" class="next-turn-pill hidden">
+        <span id="nextTurnText">Sau đó rẽ trái</span>
+      </div>
+    </header>
+
+    <!-- Vùng 2: Cụm Tốc độ & Cảnh báo Phạt nguội (VietMap Live) -->
+    <aside id="drivingSpeedZone" class="driving-speed-zone" aria-label="Tốc độ và cảnh báo phạt nguội">
+      <div id="camAlertCard" class="cam-alert-card hidden" role="alert" aria-live="assertive">
+        <span id="camAlertText">CAM PHẠT NGUỘI</span>
+        <strong id="camAlertDist">180 m</strong>
+      </div>
+
+      <div class="speed-pair">
+        <div id="speedBox" class="speed-box">
+          <span id="speedValue" class="speed-value">0</span>
+          <span class="speed-unit">km/h</span>
+        </div>
+        <div id="limitSign" class="limit-sign" title="Giới hạn tốc độ">
+          <span id="limitValue">50</span>
+        </div>
+        <div id="nextLimitWrap" class="next-limit-wrap hidden">
+          <span id="nextLimitValue">40</span>
+          <small id="nextLimitDist">350m</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Vùng 3: Bottom Control Bar (Waze / Google Maps — CHỈ 3 nút tròn thiết yếu) -->
+    <footer id="drivingBottomBar" class="driving-bottom-bar" aria-label="Thông tin chuyến và điều khiển">
+      <div class="eta-summary">
+        <div class="eta-main">
+          <span id="etaMinText">-- phút</span>
+          <span class="eta-dot" aria-hidden="true">•</span>
+          <span id="remainKmText">-- km</span>
+        </div>
+        <div class="eta-sub">Đến lúc <strong id="etaClockText">--:--</strong></div>
+      </div>
+
+      <div class="driving-btns">
+        <button id="btnMute" type="button" class="ctrl-round" aria-label="Bật hoặc tắt giọng đọc">
+          <svg id="iconAudioOn" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconAudioOff" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M23 9l-6 6M17 9l6 6"/>
+          </svg>
+        </button>
+
+        <button id="btnRecenter" type="button" class="ctrl-round" aria-label="Về vị trí tôi">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+          </svg>
+        </button>
+
+        <button id="btnStopNav" type="button" class="ctrl-round ctrl-stop" aria-label="Dừng dẫn đường">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Toast thông báo ngắn -->
+    <div id="toastMsg" class="toast-msg hidden" role="status" aria-live="polite"></div>
+
+    <!-- Hộp thoại Cài đặt gọn gàng -->
+    <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+      <div class="dialog-head">
+        <h2 id="settingsTitle">Cài đặt EXACT</h2>
+        <button id="btnCloseSettings" type="button" class="ctrl-close" aria-label="Đóng cài đặt">✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="field-group">
+          <label for="voiceSelect">Giọng đọc nữ tiếng Việt (tối ưu iOS Safari)</label>
+          <select id="voiceSelect" class="field-control"></select>
+          <div class="range-row">
+            <span>Tốc độ đọc: <strong id="voiceRateLabel">1.00×</strong></span>
+            <input id="voiceRateRange" type="range" min="0.85" max="1.15" step="0.05" value="1.0" />
+          </div>
+          <button id="btnTestVoice" type="button" class="cta-btn cta-primary">
+            Nghe thử giọng nữ
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label for="themeSelect">Giao diện Ngày / Đêm</label>
+          <select id="themeSelect" class="field-control">
+            <option value="auto">Tự động theo giờ mặt trời TP.HCM</option>
+            <option value="day">Ban ngày (tương phản cao)</option>
+            <option value="night">Ban đêm (dịu mắt)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="simSpeedSelect">Tốc độ Chạy thử (Sim Mode)</label>
+          <select id="simSpeedSelect" class="field-control">
+            <option value="1">1× (Thực tế ~40 km/h)</option>
+            <option value="2">2× (Nhanh)</option>
+            <option value="5">5× (Kiểm thử nhanh toàn tuyến)</option>
+          </select>
+        </div>
+
+        <label class="toggle-row">
+          <input id="chkOnewayLayer" type="checkbox" checked />
+          <span>Hiện đường 1 chiều TP.HCM (26 tuyến offline)</span>
+        </label>
+
+        <label class="toggle-row">
+          <input id="chkMirrorHud" type="checkbox" />
+          <span>Chế độ Chiếu kính lái (Lật gương kiểu Lily HUD)</span>
+        </label>
+
+        <div class="field-group">
+          <label for="vietmapKeyInput">VietMap API Key v4 / Vector GL (tùy chọn)</label>
+          <input id="vietmapKeyInput" type="password" class="field-control" placeholder="Để trống dùng OpenFreeMap + OSRM miễn phí" />
+          <div class="dialog-btn-row">
+            <button id="btnSaveVmKey" type="button" class="cta-btn cta-primary">Áp dụng Key</button>
+            <button id="btnClearVmKey" type="button" class="cta-btn cta-secondary">Xóa Key</button>
+          </div>
+          <p id="vietmapStatusHint" class="field-hint">Đang dùng: OpenFreeMap Vector + OSRM miễn phí. Key chỉ lưu trong localStorage; hãy giới hạn HTTP Referer trong VietMap Console.</p>
+        </div>
+
+        <div class="field-group optional-ws">
+          <label>Kiểm thử &amp; Giả lập (chỉ trong Cài đặt)</label>
+          <button id="btnStartSim" type="button" class="cta-btn cta-primary">
+            Chạy thử tuyến (Sim Mode)
+          </button>
+          <div class="dialog-btn-row">
+            <button id="btnTestCam" type="button" class="cta-btn cta-secondary">Test Cam [C]</button>
+            <button id="btnTestOverspeed" type="button" class="cta-btn cta-secondary">Vượt tốc 62</button>
+          </div>
+        </div>
+
+        <div class="field-group optional-ws">
+          <label>Kết nối Lily HUD / Waze Mod (Giao thức HLP/1)</label>
+          <p id="hlpStatusHint" class="field-hint">Chưa kết nối BLE. Trên Lily Box chọn Nguồn dữ liệu: Waze Mod.</p>
+          <div class="dialog-btn-row">
+            <button id="btnHlpConnect" type="button" class="cta-btn cta-primary">Quét BLE HUD</button>
+            <button id="btnHlpDisconnect" type="button" class="cta-btn cta-secondary">Ngắt</button>
+          </div>
+          <label class="toggle-row">
+            <input id="chkHlpWsMirror" type="checkbox" checked />
+            <span>Gửi kèm JSON HLP/1 qua Wi-Fi Socket</span>
+          </label>
+          <pre id="hlpPacketPreview" class="hlp-preview">{"v":1,"t":"s","nav":0,"spd":0,"lim":50,"over":0,"trn":0,"dst":0}</pre>
+        </div>
+
+        <div class="field-group optional-ws">
+          <label class="toggle-row">
+            <input id="chkWsEnable" type="checkbox" />
+            <span>Kết nối ESP32 / PC Simulator (tùy chọn)</span>
+          </label>
+          <input id="wsUrlInput" type="text" class="field-control" placeholder="wss://... hoặc ws://192.168.1.37:8765" />
+          <p id="wsStatusHint" class="field-hint">Chế độ độc lập trên điện thoại (không gọi WebSocket).</p>
+          <a href="./sim.html" class="sim-anchor">Mở màn hình giả lập ESP32 / Lily HUD →</a>
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <script src="https://unpkg.com/@vietmap/vietmap-gl-js@6.0.1/dist/vietmap-gl.js" crossorigin=""></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

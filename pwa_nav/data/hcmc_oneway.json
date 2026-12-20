@@ -1,0 +1,236 @@
+[
+  {
+    "id": "ow-nkkh-q1-1",
+    "name": "Nam Kỳ Khởi Nghĩa (Q.1)",
+    "start": [10.7715, 106.6989],
+    "end": [10.7848, 106.6914],
+    "maxspeed": 50,
+    "note": "Một chiều hướng từ Q.1 về Q.3 / Sân bay",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-pasteur-q1-1",
+    "name": "Pasteur (Q.1)",
+    "start": [10.7875, 106.6924],
+    "end": [10.7712, 106.7016],
+    "maxspeed": 50,
+    "note": "Một chiều hướng từ Q.3 về Bến Bạch Đằng / Võ Văn Kiệt",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-lytutrong-q1",
+    "name": "Lý Tự Trọng (Q.1)",
+    "start": [10.7810, 106.7061],
+    "end": [10.7715, 106.6948],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Tôn Đức Thắng về Ngã 6 Phù Đổng",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-lethanhton-q1",
+    "name": "Lê Thánh Tôn (Q.1)",
+    "start": [10.7716, 106.6956],
+    "end": [10.7805, 106.7068],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Ngã 6 Phù Đổng về Tôn Đức Thắng",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-vothisau-q3",
+    "name": "Võ Thị Sáu (Q.3)",
+    "start": [10.7889, 106.6974],
+    "end": [10.7765, 106.6808],
+    "maxspeed": 50,
+    "note": "Một chiều hướng từ Đinh Tiên Hoàng về Ngã 6 Dân Chủ",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-ndc-q3-q1",
+    "name": "Nguyễn Đình Chiểu (Q.3 - Q.1)",
+    "start": [10.7720, 106.6788],
+    "end": [10.7885, 106.7018],
+    "maxspeed": 50,
+    "note": "Một chiều hướng từ Q.3 về Hoàng Sa / Thị Nghè",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-dbp-q3-bt",
+    "name": "Điện Biên Phủ (Q.3 - Bình Thạnh)",
+    "start": [10.7725, 106.6795],
+    "end": [10.7998, 106.7128],
+    "maxspeed": 50,
+    "note": "Đoạn 1 chiều hướng từ Ngã 7 Lý Thái Tổ về Hàng Xanh",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-hbt-q1",
+    "name": "Hai Bà Trưng (Q.1 - Q.3)",
+    "start": [10.7766, 106.7058],
+    "end": [10.7897, 106.6924],
+    "maxspeed": 50,
+    "note": "Đoạn 1 chiều trung tâm hướng từ Công trường Mê Linh về Q.3",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-ntmk-q1-1",
+    "name": "Nguyễn Thị Minh Khai (Q.1 - Q.3)",
+    "start": [10.7891, 106.7063],
+    "end": [10.7722, 106.6820],
+    "maxspeed": 50,
+    "note": "Đoạn 1 chiều hướng từ Cầu Thị Nghè về Ngã 6 Cộng Hòa",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-truongdinh-q3",
+    "name": "Trương Định (Q.3)",
+    "start": [10.7745, 106.6921],
+    "end": [10.7852, 106.6845],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Nguyễn Thị Minh Khai về Kỳ Đồng",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-tuxuong-q3",
+    "name": "Tú Xương (Q.3)",
+    "start": [10.7809, 106.6852],
+    "end": [10.7772, 106.6908],
+    "maxspeed": 40,
+    "note": "Một chiều hướng về Trương Định",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-nguyenvan troi-pn",
+    "name": "Nguyễn Văn Trỗi (Phú Nhuận)",
+    "start": [10.7867, 106.6852],
+    "end": [10.7995, 106.6682],
+    "maxspeed": 50,
+    "note": "Nhánh 1 chiều hướng từ Q.3 lên Sân bay Tân Sơn Nhất",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-trandainghia-q1",
+    "name": "Huyền Trân Công Chúa (Q.1)",
+    "start": [10.7752, 106.6946],
+    "end": [10.7731, 106.6968],
+    "maxspeed": 40,
+    "note": "Một chiều cạnh Công viên Tao Đàn",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-calmette-q1",
+    "name": "Calmette (Q.1)",
+    "start": [10.7689, 106.6968],
+    "end": [10.7714, 106.6989],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Võ Văn Kiệt về Lê Thị Hồng Gấm",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-phanhuyichu-q5",
+    "name": "Trần Hưng Đạo (đoạn Q.5 - Q.1)",
+    "start": [10.7556, 106.6746],
+    "end": [10.7682, 106.6939],
+    "maxspeed": 50,
+    "note": "Chú ý phân làn 1 chiều từng đoạn khu vực Q.1/Q.5",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-nguyentrai-q1",
+    "name": "Nguyễn Trãi (Q.1)",
+    "start": [10.7647, 106.6838],
+    "end": [10.7719, 106.6945],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Ngã 6 Cộng Hòa về Ngã 6 Phù Đổng",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-buihien-tb",
+    "name": "Hoàng Văn Thụ (đoạn Lăng Cha Cả)",
+    "start": [10.8007, 106.6626],
+    "end": [10.7995, 106.6716],
+    "maxspeed": 50,
+    "note": "Nhánh 1 chiều hướng từ Lăng Cha Cả về Phú Nhuận",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-phandinhphung-pn",
+    "name": "Phan Đình Phùng (Phú Nhuận)",
+    "start": [10.7945, 106.6828],
+    "end": [10.7999, 106.6808],
+    "maxspeed": 50,
+    "note": "Đoạn 1 chiều hướng từ Cầu Kiệu về Ngã tư Phú Nhuận",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-bachdang-bt",
+    "name": "Bạch Đằng (Bình Thạnh)",
+    "start": [10.8029, 106.7104],
+    "end": [10.8038, 106.6956],
+    "maxspeed": 50,
+    "note": "Một chiều hướng từ Hàng Xanh về Chợ Bà Chiểu",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-xvnt-bt",
+    "name": "Xô Viết Nghệ Tĩnh (Bình Thạnh)",
+    "start": [10.8012, 106.7118],
+    "end": [10.8108, 106.7136],
+    "maxspeed": 50,
+    "note": "Một chiều hướng từ Ngã tư Hàng Xanh về Cầu Bình Triệu",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-nguyenhue-q1",
+    "name": "Nguyễn Huệ (Q.1 - đi bộ)",
+    "start": [10.7713, 106.6987],
+    "end": [10.7733, 106.7033],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Bến Thành về Bến Bạch Đằng. Xe máy chỉ được đi làn bên, cần xác nhận biển thực tế.",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-dinhtienhoang-q1",
+    "name": "Đinh Tiên Hoàng (Q.1)",
+    "start": [10.7736, 106.7007],
+    "end": [10.7772, 106.7042],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Nguyễn Huệ về Lê Duẩn, cần xác nhận biển thực tế.",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-trankhanhdu-q1",
+    "name": "Trần Khánh Dư (Q.1)",
+    "start": [10.7836, 106.6992],
+    "end": [10.7862, 106.7036],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Nguyễn Đình Chiểu về Điện Biên Phủ, cần xác nhận biển thực tế.",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-hamnghi-q1",
+    "name": "Hàm Nghi (Q.1)",
+    "start": [10.7759, 106.7036],
+    "end": [10.7719, 106.6975],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Bến Bạch Đằng về Cô Giang / Yersin, cần xác nhận biển thực tế.",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-phoducchinh-q1",
+    "name": "Phó Đức Chính (Q.1)",
+    "start": [10.7708, 106.6997],
+    "end": [10.7722, 106.7031],
+    "maxspeed": 40,
+    "note": "Một chiều hướng từ Calmette / Nguyễn Thái Học về Tôn Đức Thắng, cần xác nhận biển thực tế.",
+    "source": "community-reference"
+  },
+  {
+    "id": "ow-hoangvanthu-td",
+    "name": "Hoàng Văn Thụ (Thủ Đức - đoạn Hiệp Phú)",
+    "start": [10.8180, 106.7460],
+    "end": [10.8230, 106.7485],
+    "maxspeed": 50,
+    "note": "Nhánh 1 chiều khu vực gần Suối Tiên / Hiệp Phú, cần xác nhận biển thực tế.",
+    "source": "community-reference"
+  }
+]
